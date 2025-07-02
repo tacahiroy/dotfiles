@@ -55,6 +55,8 @@
 	fet  = fetch --tags
 	merge-log = !sh -c 'git log --stat $1^..$1' -
 	mt = mergetool
+	wt = worktree
+	wl = worktree list
 
 [interactive]
 	diffFilter = delta --color-only
