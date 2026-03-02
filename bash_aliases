@@ -3,7 +3,7 @@ if alias vim >/dev/null 2>&1; then
 fi
 
 if command -v lsd >/dev/null 2>&1; then
-    alias ls=lsd
+    alias ls='lsd -F'
     alias ll='ls -lg'
     alias lg='ll'
 else
@@ -23,11 +23,14 @@ alias gf='git fetch'
 alias b='cd -'
 alias cda='cd -P .'
 alias cart='cat'
-alias tf='terraform'
+if command -v tofu >/dev/null 2>&1; then
+    alias tf='tofu'
+else
+    alias tf='terraform'
+fi
 
 alias k=kubectl
 alias kk='kubectl krew'
 
-alias tmf='tmux loadb'
-
-alias @lines='grep -c ""'
+alias mi=mise
+alias mir='mise run'
