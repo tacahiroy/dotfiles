@@ -1,6 +1,6 @@
 " Tacahiroy's vimrc
 "
-" Copyright © 2022-2024 Takahiro Yoshihara
+" Copyright © 2022-2026 Takahiro YOSHIHARA
 " All rights reserved.
 
 " Redistribution and use in source and binary forms, with or without
@@ -46,6 +46,7 @@ let s:mac = has('macunix') || has('mac')
 let s:linux = !s:mac && has('unix')
 let s:win = !(s:mac || s:linux) && has('win32') || has('win64')
 let s:grep = executable('rg') ? 'rg' : 'grep'
+let s:grep = 'fd'
 let g:show_cwd = 1
 
 " functions " {{{
@@ -148,6 +149,22 @@ function! s:shorten_commit_hash()
 endfunction
 command! -nargs=0 ShortenCommitHash call <SID>shorten_commit_hash()
 nnoremap <Leader>H <Cmd>ShortenCommitHash<Cr>
+
+function! s:fzy(choice_command, vim_command) abort
+  try
+    let output = system(a:choice_command . " | fzy ")
+  catch /Vim:Interrupt/
+    " Swallow errors from ^C, allow redraw! below
+  endtry
+  redraw!
+  if v:shell_error == 0 && !empty(output)
+    exec a:vim_command . ' ' . output
+  endif
+endfunction
+
+nnoremap <leader>e :call <SID>fzy("fd --type file", ":e")<cr>
+nnoremap <leader>v :call <SID>fzy("fd --type file", ":vs")<cr>
+nnoremap <leader>s :call <SID>fzy("fd --type file", ":sp")<cr>
 "}}}
 
 if isdirectory($HOME . '/.vim')
@@ -212,8 +229,8 @@ call minpac#add('prabirshrestha/vim-lsp')
   \ ctermbg=green guibg=green
 
   let g:lsp_settings = {}
-  let g:lsp_settings['efm-langserver'] = {
-  \   'disabled': v:false
+  let g:lsp_settings['efm-langserver'] = #{
+  \   disabled: v:false
   \ }
 
 	" Close preview window with <C-c>
@@ -221,117 +238,147 @@ call minpac#add('prabirshrestha/vim-lsp')
 		      \ <Plug>(lsp-preview-close)
 	autocmd User lsp_float_closed nunmap <buffer> <C-c>
 
+  if executable('ansible-language-server')
+    autocmd User lsp_setup call lsp#register_server(#{
+          \ name: 'ansible-language-server',
+          \ cmd: { server_info -> ['ansible-language-server', '--stdio'] },
+          \ allowlist: ['yaml.ansible'],
+          \ config: #{
+          \   ansible: #{
+          \     useFullyQualifiedCollectionNames: v:true
+          \   }
+          \ }
+        \ })
+  endif
+
+  if executable('harper-ls')
+    autocmd User lsp_setup call lsp#register_server(#{
+          \ name: 'harper-ls',
+          \ cmd: { server_info -> ['harper-ls', '--stdio'] },
+          \ allowlist: ['*'],
+          \ config: #{
+          \   harper-ls: #{
+          \     linters: #{
+          \       SpellCheck: v:true,
+          \       UnclosedQuotes: v:true,
+          \       RepeatWords: v:true,
+          \       Spaces: v:true,
+          \       Matcher: v:true,
+          \     },
+          \     markdown: #{
+          \       IgnoreLinkTitle: v:true
+          \     },
+          \     diagnosticSeverity: 'hint',
+          \     dialect: 'British',
+          \     },
+          \ },
+          \ workspace_config: #{
+          \   harper-ls: #{
+          \   }
+          \ }
+        \ })
+  endif
+
+  let g:lsp_settings['typescript-language-server'] = #{
+  \   blocklist: ['javascript'],
+  \ }
+
   " https://github.com/golang/tools/blob/master/gopls/doc/settings.md
   " {{{ gopls
-  let g:lsp_settings['gopls'] = {
-  \   'workspace_config': {
-  \     'allExperiments': v:true,
-  \     'gofumpt': v:true,
-  \     'usePlaceholders': v:true,
-  \     'semanticTokens': v:true,
-  \     'codelenses': {
-  \       'tidy': v:true,
-  \       'test': v:true,
+  let g:lsp_settings['gopls'] = #{
+  \   workspace_config: #{
+  \     allExperiments: v:true,
+  \     gofumpt: v:true,
+  \     usePlaceholders: v:true,
+  \     semanticTokens: v:true,
+  \     codelenses: #{
+  \       tidy: v:true,
+  \       test: v:true,
   \     },
-  \     'analyses': {
-  \       'assign': v:true,
-  \       'fieldalignment': v:true,
-  \       'fillstruct': v:true,
-  \       'nilness': v:true,
-  \       'shadow': v:true,
-  \       'unreachable': v:true,
-  \       'unusedparams': v:true,
+  \     analyses: #{
+  \       assign: v:true,
+  \       fieldalignment: v:true,
+  \       fillstruct: v:true,
+  \       nilness: v:true,
+  \       shadow: v:true,
+  \       unreachable: v:true,
+  \       unusedparams: v:true,
   \     }
   \   },
-  \   'initialization_options': {
-  \     'gofumpt': v:true,
-  \     'semanticTokens': v:true,
-  \     'usePlaceholders': v:false,
-  \     'codelenses': {
-  \       'tidy': v:true,
-  \       'test': v:true,
+  \   initialization_options: #{
+  \     gofumpt: v:true,
+  \     semanticTokens: v:true,
+  \     usePlaceholders: v:false,
+  \     codelenses: #{
+  \       tidy: v:true,
+  \       test: v:true,
   \     },
-  \     'analyses': {
-  \       'fillstruct': v:true,
+  \     analyses: #{
+  \       fillstruct: v:true,
   \     },
   \   },
   \ } "}}}
 
-  " {{{ pylsp-all
-  autocmd Tacahiroy BufReadPre *.py let g:lsp_settings['pylsp-all'] = <SID>get_lsp_setting_pylsp()
-
-  function! s:get_lsp_setting_pylsp() abort
-    let config = {
-    \   'workspace_config': {
-    \     'pyls': {
-    \       'plugins': {
-    \         'pycodestyle': {
-    \           'enabled': v:false,
-    \           'maxLineLength': 120
-    \         },
-    \         'pyflakes': {
-    \           'enabled': v:false
-    \         },
-    \         'yapf': {
-    \           'enabled': v:false
-    \         },
-    \         'pylint': {
-    \           'enabled': v:true,
-    \           'args': ['--rcfile=.pylintrc'],
-    \           'executable': 'poetry run pylint || pylint'
-    \         }
-    \       }
-    \     }
-    \   }
-    \ }
-
-    " let config['cmd'] = ['poetry run pyls || pyls']
-
-    return config
-  endfunction
-  " }}}
-
   " {{{ yaml-language-server
-  let g:lsp_settings['yaml-language-server'] = {
-  \   'allowlist': ['yaml', 'yaml.ansible'],
-  \   'workspace_config': {
-  \     'redhat': {
-  \       'telemetry': {'enabled': v:false},
+  let g:lsp_settings['yaml-language-server'] = #{
+  \   allowlist: ['yaml', 'yaml.gitlab', 'yaml.ansible', 'yaml.compose'],
+  \   workspace_config: #{
+  \     redhat: #{
+  \       telemetry: #{ enabled: v:false },
   \     },
-  \     'yaml': {
-  \       'validate': v:false,
-  \       'hover': v:true,
-  \       'completion': v:true,
-  \       'schemas': {
-  \         "https://raw.githubusercontent.com/ansible/ansible-lint/refs/heads/main/src/ansiblelint/schemas/tasks.json": "**/tasks/*.*"
+  \     yaml: #{
+  \       validate: v:true,
+  \       hover: v:true,
+  \       completion: v:true,
+  \       schemas: #{
   \       },
-  \       'schemaStore': { 'enable': v:true },
-  \       'format': { 
-  \         'enable': v:true
-  \       }
+  \       schemaStore: #{ enable: v:true },
+  \       format: #{ 
+  \         enable: v:true
+  \       },
+  \       customTags: [
+  \         '!reference sequence',
+  \       ]
   \     }
   \   },
   \ }
   " }}}
 
-  let g:lsp_settings['pyright'] = {
-  \   'allowlist': ['python'],
-  \   'settings': {
-  \     'pyright': {
-  \       'useLibraryCodeForTypes': v:true,
-  \       'strict': v:false,
+  let g:lsp_settings['pyright'] = #{
+  \   allowlist: ['python'],
+  \   settings: #{
+  \     pyright: #{
+  \       useLibraryCodeForTypes: v:true,
+  \       strict: v:false,
   \     }
   \   }
   \ }
 
-  let g:lsp_settings['bash-language-server'] = {
-  \   'allowlist': ['sh', 'bash'],
-  \   'workspace_config': {
-  \     'bashIde': {
-  \       'includeAllWorkspaceSymbols': v:true,
+  let g:lsp_settings['bash-language-server'] = #{
+  \   allowlist: ['sh', 'bash'],
+  \   workspace_config: #{
+  \     bashIde: #{
+  \       includeAllWorkspaceSymbols: v:true,
   \     }
   \   }
   \ }
+
+  let g:lsp_settings['groovy-language-server'] = #{
+  \   allowlist: ['groovy', 'Jenkinsfile'],
+  \   initialization_options: #{
+  \     settings: #{
+  \       groovy: #{
+  \         classpath: [$HOME . '/.sdkman/candidates/gradle/8.14.2/lib'],
+  \         completion: #{ enabled: v:true },
+  \         diagnostics: #{ enabled: v:true },
+  \         formatting: #{ enabled: v:true }
+  \       }
+  \     }
+  \   }
+  \ }
+
+  let g:lsp_format_sync_timeout = 1000
+  autocmd Tacahiroy BufWritePre *.rs,*.go call execute('LspDocumentFormatSync')
 
   " https://github.com/prabirshrestha/vim-lsp
   function! s:on_lsp_buffer_enabled() abort
@@ -355,7 +402,6 @@ call minpac#add('prabirshrestha/vim-lsp')
       inoremap <buffer> <expr><S-\<lt>Down> lsp#scroll(+4)
       inoremap <buffer> <expr><S-\<lt>Up> lsp#scroll(-4)
 
-      let g:lsp_format_sync_timeout = 1000
       autocmd! BufWritePre *.rs,*.go call execute('LspDocumentFormatSync')
   endfunction
 
@@ -398,20 +444,26 @@ call minpac#add('thomasfaingnaert/vim-lsp-ultisnips')
 call minpac#add('stephpy/vim-yaml')
 call minpac#add('cohama/lexima.vim')
   " let g:lexima_no_default_rules = 1
-  let g:lexima_enable_space_rules = 0
+  let g:lexima_enable_space_rules = 1
   let g:lexima_enable_endwise_rules = 1
 
 call minpac#add('bkad/CamelCaseMotion')
+  map <silent> W <plug>CamelCaseMotion_w
+  map <silent> B <plug>CamelCaseMotion_b
+  map <silent> E <plug>CamelCaseMotion_e
+  sunmap W
+  sunmap B
+  sunmap E
 
 call minpac#add('godlygeek/tabular')
-  call minpac#add('preservim/vim-markdown')
-    let g:vim_markdown_folding_disabled = 1
-    let g:vim_markdown_conceal = 1
-    let g:vim_markdown_conceal_code_blocks = 0
-    let g:vim_markdown_emphasis_multiline = 1
-    let g:vim_markdown_strikethrough = 1
-    let g:vim_markdown_new_list_item_indent = 4
-    let g:vim_markdown_fenced_languages = ['console=sh']
+call minpac#add('preservim/vim-markdown')
+  let g:vim_markdown_folding_disabled = 1
+  let g:vim_markdown_conceal = 1
+  let g:vim_markdown_conceal_code_blocks = 0
+  let g:vim_markdown_emphasis_multiline = 1
+  let g:vim_markdown_strikethrough = 1
+  let g:vim_markdown_new_list_item_indent = 4
+  let g:vim_markdown_fenced_languages = ['console=sh']
 
 call minpac#add('luochen1990/rainbow')
   let g:rainbow_active = 1
@@ -465,6 +517,8 @@ call minpac#add('ctrlpvim/ctrlp.vim')
 
   if s:grep ==# 'rg'
     let g:ctrlp_user_command = 'rg %s -i --files --no-heading --max-depth 10'
+  elseif s:grep ==# 'fd'
+    let g:ctrlp_user_command = 'fd --type f --max-depth 10 . %s'
   elseif s:grep ==# ''
     if s:linux || s:mac
       let g:ctrlp_user_command = 'find %s -type f'
@@ -543,6 +597,8 @@ if has('python3')
     augroup END
 endif
 
+call minpac#add('editorconfig/editorconfig-vim')
+
 if filereadable(expand('~/.vimrc.plugins'))
   source ~/.vimrc.plugins
 endif
@@ -554,7 +610,7 @@ command! PackUpdate packadd minpac | source $MYVIMRC | call minpac#update()
 command! PackClean  packadd minpac | source $MYVIMRC | call minpac#clean()
 command! PackStatus packadd minpac | source $MYVIMRC | call minpac#status()
 "}}}
-" set completeopt=preview,menuone,noinsert,noselect
+set completeopt=preview,menuone,noinsert,noselect
 set completeopt+=preview
 
 " Super simple note taking {{{
@@ -577,13 +633,6 @@ function! s:current_syntax_name()
 endfunction
 command! -nargs=0 CurrentSyntaxName call <SID>current_syntax_name()
 
-" plug: camelcasemotion
-  map <silent> W <plug>CamelCaseMotion_w
-  map <silent> B <plug>CamelCaseMotion_b
-  map <silent> E <plug>CamelCaseMotion_e
-  sunmap W
-  sunmap B
-  sunmap E
 " }}}
 
 " * options {{{
@@ -647,7 +696,7 @@ set pumheight=24
 set scroll=0
 set scrolloff=5
 
-set shell&
+" set shell&
 for s in ['/bin/bash', '/usr/bin/bash', '/bin/dash', '/bin/ash', '/bin/sh']
   if executable(s)
     let &shell = s
@@ -687,6 +736,7 @@ if exists('+wildignorecase')
 endif
 set wildmenu
 set wildmode=longest:list,full
+set wildoptions=pum
 set nowrapscan
 
 set matchpairs& matchpairs+=<:>
@@ -713,7 +763,7 @@ function! SetStatusline()
 
   " statusline config
   let stl = '#%n|'
-  let stl .= '%<%t%*|%m%r%h%w'
+  let stl .= '%<%f%*|%m%r%h%w'
   let stl .= '%{&expandtab ? "" : ">"}%{&l:tabstop}'
   let stl .= '%{search("\\t", "cnw") ? "!" : ""}'
   let stl .= '%{(empty(&mouse) ? "" : "m")}'
@@ -723,18 +773,10 @@ function! SetStatusline()
   let stl .= '%{(&spell ? "s" : "")}'
   let stl .= '|%{&textwidth}'
 
-  if exists('*LinterStatus')
-    let stl .= '%{LinterStatus()}'
-  endif
-
   if exists('*FugitiveStatusline')
     let stl .= '%#Type#'
     let stl .= '%{winwidth(0) > 100 ? fugitive#statusline() : ""}'
     let stl .= '%*'
-  endif
-
-  if exists('*lsp#get_server_status')
-    let stl .= '|%{winwidth(0) > 100 ? lsp#get_server_status() : ""}'
   endif
 
   " right side from here
@@ -843,15 +885,26 @@ function! s:toggle_line_number()
 
   let b:prev_num_state = get(b:, 'prev_num_state', {})
 
-  if &nu || &rnu
+  if &number || &relativenumber
     " to be off
-    let b:prev_num_state = { 'nu': &nu, 'rnu': &rnu }
-    let &nu = 0
-    let &rnu = 0
+    let b:prev_num_state = { 'nu': &number, 'rnu': &relativenumber}
+    let &number = 0
+    let &relativenumber= 0
   else
     " restore previous setting
-    let &nu = get(b:prev_num_state, 'nu', 1)
-    let &rnu = get(b:prev_num_state, 'rnu', 1)
+    let &number = get(b:prev_num_state, 'nu', 1)
+    let &relativenumber= get(b:prev_num_state, 'rnu', 1)
+  endif
+endfunction
+
+function! s:toggle_showbreak()
+  let b:sbr_save = get(b:, 'sbr_save', '')
+  if len(&showbreak) > 0
+    let b:sbr_save = &showbreak
+    let &showbreak = ''
+  else
+    let &showbreak = b:sbr_save
+    unlet b:sbr_save
   endif
 endfunction
 
@@ -864,6 +917,7 @@ nnoremap <silent> [Toggle]r :set relativenumber!<Cr>
 nnoremap <silent> [Toggle]b :let &background = &background ==# 'dark' ? 'light' : 'dark'<Cr>
 nnoremap <silent> [Toggle]sp :set invspell<Cr>
 nnoremap <silent> [Toggle]sw :let g:show_cwd = abs(get(g:, 'show_cwd', 0) - 1)<Cr>
+nnoremap <silent> [Toggle]sb :<C-u>silent call <SID>toggle_showbreak()<Cr>
 
 " * makes gf better
 nnoremap gf <Nop>
@@ -969,8 +1023,6 @@ endif
 
 " * autocmds "{{{
 augroup Tacahiroy
-  autocmd BufRead,BufNewFile */tasks/*.yml,*/vars/*.yml,*/defaults/*.yml,*/handlers/*.yml set filetype=yaml.ansible
-
   autocmd BufReadPost * if !search('\S', 'cnw') | let &l:fileencoding = &encoding | endif
   " restore cursor position
   autocmd BufReadPost * if line("'\"") <= line('$') | execute "normal '\"" | endif
@@ -995,7 +1047,11 @@ augroup Tacahiroy
   autocmd FileType make setlocal list
   autocmd FileType make setlocal iskeyword+=-
   autocmd BufRead,BufNewFile Jenkinsfile,*.jenkins,*.jenkinsfile setfiletype groovy
-  autocmd FileType groovy,Jenkinsfile setlocal autoindent smartindent
+  autocmd FileType groovy,Jenkinsfile setlocal autoindent smartindent tabstop=4 shiftwidth=4 softtabstop=4 expandtab
+
+  autocmd BufRead,BufNewFile */tasks/*.yml,*/vars/*.yml,*/defaults/*.yml,*/handlers/*.yml set filetype=yaml.ansible
+  autocmd BufRead,BufNewFile .gitlab-ci.yml,*gitlab-ci.yml,*gitlab-ci.yaml set filetype=yaml.gitlab
+  autocmd BufRead,BufNewFile compose.yaml,compose.yml,docker-compose.* set filetype=yaml.compose
 
   augroup PersistentUndo
     autocmd!
@@ -1030,10 +1086,9 @@ augroup Tacahiroy
     autocmd VimEnter * call lexima#add_rule({'char': '(', 'at': '\%#\w', 'input': '('})
     autocmd VimEnter * call lexima#add_rule({'char': ';', 'at': '\%#)',  'leave': ')', 'input': ';'})
     autocmd VimEnter * call lexima#add_rule({'char': '{', 'at': '\%#\w', 'input': '{'})
-    autocmd VimEnter * call lexima#add_rule({'char': '}', 'at': '\%#)',  'leave': ')', 'input': ' {'})
     autocmd VimEnter * call lexima#add_rule({'char': '[', 'at': '\%#\w', 'input': '['})
-    autocmd VimEnter * call lexima#add_rule({'char': '"', 'at': '\%#\w', 'except': '\%#[\t ]*$', 'input': '"'})
-    autocmd VimEnter * call lexima#add_rule({'char': "'", 'at': '\%#\w', 'except': '\%#[\t ]*$', 'input': "'"})
+    autocmd VimEnter * call lexima#add_rule({'char': '"', 'at': '\%#\w', 'except': '\%#\([\t ]*$\|"\)', 'input': '"'})
+    autocmd VimEnter * call lexima#add_rule({'char': "'", 'at': '\%#\w', 'except': "\%#\([\t ]*$\|'\)", 'input': "'"})
   endif
 augroup END
 
