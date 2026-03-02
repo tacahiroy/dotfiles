@@ -18,3 +18,13 @@ setuptools.setup(
     python_requires='>=3.6',
 )
 endsnippet
+
+snippet pep0723 "inline script metadata"
+# /// script
+# requires-python = ">=${1:3.13}"
+# dependencies = [
+#   $2
+# ]
+# ///
+$0
+endsnippet

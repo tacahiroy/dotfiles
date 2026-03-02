@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/var/cache/yum \
 endsnippet
 
 snippet apk-add "apk add"
-RUN --mount=type=cache,target=/var/cache/apk \
+RUN --mount=type=cache,target=/var/cache/apk,sharing=shared \
     apk update \
     apk add --no-cache ${1}
     $0
