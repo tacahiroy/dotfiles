@@ -6,4 +6,8 @@ rules:
     allowed-values: ['true', 'false', 'yes', 'no']
     check-keys: true
 
+  line-length:
+    max: 120
+    level: warning
+
 # vim: filetype=yaml
