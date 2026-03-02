@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+
+upgrade:
+    source: cdn
+    interval: 168h
+    auto: false
+    notice: false
+blocks:
+    - type: prompt
+      alignment: left
+      segments:
+        - leading_diamond: 
+          trailing_diamond: 
+          template: '{{ .UserName }} '
+          foreground: '#fff'
+          background: '#E36464'
+          type: session
+          style: diamond
+        - properties:
+            style: folder
+          leading_diamond: 
+          trailing_diamond: 
+          template: ' {{ .Path }} '
+          foreground: '#fff'
+          background: green
+          type: path
+          style: diamond
+        # - properties:
+        #     branch_icon: ""
+        #   leading_diamond: 
+        #   trailing_diamond: 
+        #   template: ' git({{ .HEAD }}) '
+        #   foreground: '#fff'
+        #   background: lightCyan
+        #   type: git
+        #   style: diamond
+
+        - type: python
+          style: powerline
+          powerline_symbol: 
+          foreground: "#100e23"
+          background: "#906cff"
+          template: "  {{ .Full }} ({{ .Venv }})"
+        - type: kubectl
+          style: diamond
+          leading_diamond: 
+          trailing_diamond: 
+          foreground: "#fff"
+          background: "#0a9"
+          template: " {{if .Namespace}}{{.Namespace}}{{end}} "
+          properties:
+            context_aliases:
+              arn:aws:eks:eu-west-1:1234567890:cluster/posh: posh
+        - type: terraform
+          style: powerline
+          powerline_symbol: 
+          foreground: "#000000"
+          background: "#ebcc34"
+          template: "{{.WorkspaceName}}"
+
+        - properties:
+            time_format: "15:04"
+          leading_diamond: 
+          trailing_diamond: "\n\U000F0058"
+          template: ' {{ .CurrentDate | date .Format }} '
+          foreground: '#fff'
+          background: lightMagenta
+          type: time
+          style: diamond
+      newline: true
+version: 3
+final_space: true

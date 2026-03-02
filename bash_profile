@@ -137,9 +137,9 @@ if command -v zoxide >/dev/null; then
     eval "$(zoxide init --cmd z bash)"
 fi
 
-# if command -v oh-my-posh >/dev/null; then
-#     eval "$(oh-my-posh init bash -c "$HOME"/.config/oh-my-posh/themes/cert-mod.omp.yaml)"
-# fi
+if command -v oh-my-posh >/dev/null; then
+    eval "$(oh-my-posh init bash -c "$HOME"/.config/oh-my-posh/themes/cert-mod.omp.yaml)"
+fi
 
 if [ -f "/usr/share/bash-completion/completions/git" ]; then
     . "/usr/share/bash-completion/completions/git"
