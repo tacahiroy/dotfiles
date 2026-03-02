@@ -2,7 +2,7 @@
 #
 # Tacahiroy's bashrc
 #
-# Copyright © 2022 Takahiro Yoshihara <tacahiroy@gmail.com>
+# Copyright © 2022-2025 Takahiro YOSHIHARA <tacahiroy@gmail.com>
 #
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -32,6 +32,64 @@ shell-256-colors() {
     done
 }
 
+mcd() {
+    local t="$1"
+    mkdir -p "${t}" && cd "${t}" || return 1
+}
+
+bak() {
+    if [ $# -eq 0 ]; then
+        return
+    fi
+
+    local t="$1"
+    local ext="${2:-bak}"
+
+    if [ ! -e "${t}" ]; then
+        return
+    fi
+
+    local abs new_name
+    abs=$(readlink -f "${t}")
+
+    # The given file is a bak file
+    if [[ ${abs} =~ \.${ext}$ ]]; then
+        new_name="$(dirname "${abs}")/$(basename "${abs}" ."${ext}")"
+    else
+        new_name="${abs}.${ext}"
+    fi
+
+    if [ -f "${new_name}" ]; then
+        echo "error: The file with the same name already exists. ${new_name}"
+        return 5
+    fi
+
+    mv "${abs}" "${new_name}"
+}
+
+delete-docker-images() {
+    if [ $# -eq 0 ]; then
+        echo '{PATTERN} is mandatory.'
+        return
+    fi
+
+    local pat=$1
+    local images
+
+    images=$(docker image ls | grep "${pat}" | awk '{ print $1 ":" $2 }')
+    echo "${images}" | xargs docker rmi
+}
+
+copy-to-clipboard() {
+    local input=${1:-/dev/stdin}
+    if [ -t 0 ]; then
+        cat "${input}" | tmux loadb -w -
+    else
+        cat | tmux loadb -w -
+    fi
+}
+alias cb='copy-to-clipboard'
+
 if [ -e "$HOME/.dircolors" ]; then
     eval "$(dircolors "$HOME/.dircolors")"
 fi
@@ -58,12 +116,12 @@ fi
 #---------------------
 
 _dot() {
-  f=$1
+  local f=$1
   # shellcheck source=/dev/null
   [ -s "${f}" ] && . "${f}"
 }
 
-update_plugins() {
+update-plugins() {
   while read -r a; do ghq get -u "${a}" >/dev/null 2>&1; done < "$HOME/.bash/plugins.txt"
 }
 
@@ -78,7 +136,7 @@ git_clone() {
     fi
 
     [ ! -x "$(command -v ghq)" ] && return
-    update_plugins
+    update-plugins
 }
 
 cdup() {
@@ -87,7 +145,7 @@ cdup() {
 
 ## plugins
 #
-setup_plugins() {
+setup-plugins() {
     if [ -z "${GIT_CMD}" ]; then
         echo "Git was not found on your system."
         return 1
@@ -117,7 +175,7 @@ setup_plugins() {
     fi
 }
 
-setup_plugins
+setup-plugins
 
 #--------------------
 # Prompt
@@ -207,6 +265,7 @@ fi
 bind '"\C-p":history-search-backward'
 bind '"\C-n":history-search-forward'
 bind '"\C-y"':"\"cdup\r\""
+# bind -x '"\C- ":alias-expand-line'
 
 case "${PLATFORM}" in
     # NOTE: the version of ssh is too new on Void Linux, which is 9.0p1, and it fails
@@ -216,7 +275,7 @@ case "${PLATFORM}" in
         export SSH_AUTH_SOCK=$HOME/.ssh/agent.sock
         if ! ss -a | grep -q "${SSH_AUTH_SOCK}"; then
             rm -f "${SSH_AUTH_SOCK}"
-            ( setsid socat UNIX-LISTEN:"${SSH_AUTH_SOCK}",fork,umask=007 EXEC:"$HOME/winhome/.wsl/npiperelay.exe -ei -s //./pipe/openssh-ssh-agent",nofork & ) >/dev/null 2>&1
+            ( setsid socat UNIX-LISTEN:"${SSH_AUTH_SOCK}",fork,umask=007 EXEC:"$HOME/winhome/.wsl/npiperelay.exe -ei -s //./pipe/openssh-ssh-agent,nofork" & ) >/dev/null 2>&1
         fi
         ;;
 
@@ -258,13 +317,6 @@ if [[ $(uname -r) =~ (m|M)icrosoft ]]; then
     fi
 fi
 
-if [ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]; then
-    #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-    export SDKMAN_DIR="$HOME/.sdkman"
-    # shellcheck source=~/.sdkman/bin/sdkman-init.sh
-    . "$HOME/.sdkman/bin/sdkman-init.sh"
-fi
-
 # shellcheck source=~/.cargo/env
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
@@ -272,10 +324,9 @@ GPG_TTY=$(tty)
 export GPG_TTY
 gpgconf --launch gpg-agent
 
-# pnpm
-export PNPM_HOME="$HOME/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+eval "$(mise activate bash)"
+eval "$(direnv hook bash)"
