@@ -2,7 +2,7 @@
 #
 # Tacahiroy's bash_profile
 #
-# Copyright © 2022-2025 Takahiro YOSHIHARA <tacahiroy@gmail.com>
+# Copyright © 2022-2026 Takahiro YOSHIHARA <tacahiroy@gmail.com>
 #
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -46,7 +46,8 @@ export GOPATH
 export EDITOR=vim
 export PAGER=less
 export LESS='-R'
-export BAT_THEME=OneHalfLight
+# export BAT_THEME=OneHalfLight
+export BAT_THEME='Catppuccin Latte'
 
 set_path "$HOME/bin" 1
 set_path "$HOME/.local/bin" 1
@@ -122,6 +123,7 @@ if command -v kubectl >/dev/null; then
     # shellcheck source=/dev/null
     . <(kubectl completion bash)
     alias k=kubectl
+    alias kk='kubectl krew'
     complete -o default -F __start_kubectl k
 fi
 
@@ -138,11 +140,20 @@ if command -v zoxide >/dev/null; then
 fi
 
 if command -v oh-my-posh >/dev/null; then
-    eval "$(oh-my-posh init bash -c "$HOME"/.config/oh-my-posh/themes/cert-mod.omp.yaml)"
+    if [ -z "${HERDR_ENV:-}" ]; then
+        OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
+    else
+        OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
+    fi
+
+    eval "$(oh-my-posh init bash -c "${OMP_CONFIG}")"
 fi
 
 if [ -f "/usr/share/bash-completion/completions/git" ]; then
     . "/usr/share/bash-completion/completions/git"
 fi
 
-if [ -e /home/tacahiroy/.nix-profile/etc/profile.d/nix.sh ]; then . /home/tacahiroy/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
+if command -v entire >/dev/null; then
+    # Entire CLI shell completion
+    eval "$(entire completion bash)"
+fi
