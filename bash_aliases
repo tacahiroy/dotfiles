@@ -29,8 +29,12 @@ else
     alias tf='terraform'
 fi
 
-alias k=kubectl
-alias kk='kubectl krew'
-
 alias mi=mise
+alias ms=mise
 alias mir='mise run'
+alias tvs='bat $(tv files)'
+alias tvv='vim $(tv files)'
+
+eval "$(mise complete bash)"
+complete -o default -F _mise ms
+complete -o default -F _mise mi
