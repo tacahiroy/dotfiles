@@ -1,8 +1,9 @@
 #!/bin/bash
+
 #
 # Tacahiroy's bashrc
 #
-# Copyright © 2022-2025 Takahiro YOSHIHARA <tacahiroy@gmail.com>
+# Copyright © 2022-2026 Takahiro YOSHIHARA <tacahiroy@gmail.com>
 #
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -12,86 +13,106 @@ umask 0022
 
 # https://askubuntu.com/a/279014/579600
 shell-colors() {
-    for x in {0..8}; do
-        for i in {30..37}; do
-            for a in {40..47}; do
-                echo -ne "\e[$x;$i;$a""m\\\e[$x;$i;$a""m\e[0;37;40m "
-            done
-            echo
-        done
-    done
-    echo ""
+	for x in {0..8}; do
+		for i in {30..37}; do
+			for a in {40..47}; do
+				echo -ne "\e[$x;$i;$a""m\\\e[$x;$i;$a""m\e[0;37;40m "
+			done
+			echo
+		done
+	done
+	echo ""
 }
 
 shell-256-colors() {
-    for i in {0..255}; do
-        printf "\x1b[48;5;%sm%3d\e[0m " "$i" "$i"
-        if (( i == 15 )) || (( i > 15 )) && (( (i-15) % 6 == 0 )); then
-            printf "\n"
-        fi
-    done
+	for i in {0..255}; do
+		printf "\x1b[48;5;%sm%3d\e[0m " "$i" "$i"
+		if ((i == 15)) || ((i > 15)) && (((i - 15) % 6 == 0)); then
+			printf "\n"
+		fi
+	done
 }
 
 mcd() {
-    local t="$1"
-    mkdir -p "${t}" && cd "${t}" || return 1
+	local t="$1"
+	mkdir -p "${t}" && cd "${t}" || return 1
 }
 
 bak() {
-    if [ $# -eq 0 ]; then
-        return
-    fi
+	if [ $# -eq 0 ]; then
+		return
+	fi
 
-    local t="$1"
-    local ext="${2:-bak}"
+	local t="$1"
+	local ext="${2:-bak}"
 
-    if [ ! -e "${t}" ]; then
-        return
-    fi
+	if [ ! -e "${t}" ]; then
+		return
+	fi
 
-    local abs new_name
-    abs=$(readlink -f "${t}")
+	local abs new_name
+	abs=$(readlink -f "${t}")
 
-    # The given file is a bak file
-    if [[ ${abs} =~ \.${ext}$ ]]; then
-        new_name="$(dirname "${abs}")/$(basename "${abs}" ."${ext}")"
-    else
-        new_name="${abs}.${ext}"
-    fi
+	# The given file is a bak file
+	if [[ ${abs} =~ \.${ext}$ ]]; then
+		new_name="$(dirname "${abs}")/$(basename "${abs}" ."${ext}")"
+	else
+		new_name="${abs}.${ext}"
+	fi
 
-    if [ -f "${new_name}" ]; then
-        echo "error: The file with the same name already exists. ${new_name}"
-        return 5
-    fi
+	if [ -f "${new_name}" ]; then
+		echo "error: The file with the same name already exists. ${new_name}"
+		return 5
+	fi
 
-    mv "${abs}" "${new_name}"
+	mv "${abs}" "${new_name}"
 }
 
 delete-docker-images() {
-    if [ $# -eq 0 ]; then
-        echo '{PATTERN} is mandatory.'
-        return
-    fi
+	if [ $# -eq 0 ]; then
+		echo '{PATTERN} is mandatory.'
+		return
+	fi
 
-    local pat=$1
-    local images
+	local pat=$1
+	local images
 
-    images=$(docker image ls | grep "${pat}" | awk '{ print $1 ":" $2 }')
-    echo "${images}" | xargs docker rmi
+	images=$(docker image ls | grep "${pat}" | awk '{ print $1 ":" $2 }')
+	echo "${images}" | xargs docker rmi
 }
 
 copy-to-clipboard() {
-    local input=${1:-/dev/stdin}
-    if [ -t 0 ]; then
-        cat "${input}" | tmux loadb -w -
-    else
-        cat | tmux loadb -w -
-    fi
+	local input=${1:-/dev/stdin}
+	if [ -t 0 ]; then
+		cat "${input}" | tmux loadb -w -
+	else
+		cat | tmux loadb -w -
+	fi
 }
 alias cb='copy-to-clipboard'
 
+zz() {
+	local dest=$1
+	if [ ! -e "${dest}" ]; then
+		echo "No such file or directory found: ${dest}"
+		return 1
+	fi
+
+	if [ -f "${dest}" ]; then
+		dest="$(dirname "${dest}")"
+	fi
+
+	if [ -d "${dest}" ]; then
+		cd "${dest}" || {
+			echo "Failed to change the current directory."
+			return 5
+		}
+		return
+	fi
+}
+
 if [ -e "$HOME/.dircolors" ]; then
-    eval "$(dircolors "$HOME/.dircolors")"
+	eval "$(dircolors "$HOME/.dircolors")"
 fi
 
 #--------------------
@@ -99,16 +120,16 @@ fi
 #--------------------
 # If not running interactively, don't do anything
 case $- in
-    *i*) ;;
-      *) return;;
+*i*) ;;
+*) return ;;
 esac
 
 if command -v ghq >/dev/null 2>&1; then
-    GIT_CMD=$(command -v ghq)
-    IS_PURE_GIT=no
+	GIT_CMD=$(command -v ghq)
+	IS_PURE_GIT=no
 else
-    GIT_CMD=$(command -v git)
-    IS_PURE_GIT=yes
+	GIT_CMD=$(command -v git)
+	IS_PURE_GIT=yes
 fi
 
 #---------------------
@@ -116,63 +137,63 @@ fi
 #---------------------
 
 _dot() {
-  local f=$1
-  # shellcheck source=/dev/null
-  [ -s "${f}" ] && . "${f}"
+	local f=$1
+	# shellcheck source=/dev/null
+	[ -s "${f}" ] && . "${f}"
 }
 
 update-plugins() {
-  while read -r a; do ghq get -u "${a}" >/dev/null 2>&1; done < "$HOME/.bash/plugins.txt"
+	while read -r a; do ghq get -u "${a}" >/dev/null 2>&1; done <"$HOME/.bash/plugins.txt"
 }
 
 git_clone() {
-    local url=$1
-    local dest=$2
+	local url=$1
+	local dest=$2
 
-    if [ "${IS_PURE_GIT}" = yes ]; then
-        git clone  "${url}" "${dest}"
-    else
-        ghq get "${url}"
-    fi
+	if [ "${IS_PURE_GIT}" = yes ]; then
+		git clone "${url}" "${dest}"
+	else
+		ghq get "${url}"
+	fi
 
-    [ ! -x "$(command -v ghq)" ] && return
-    update-plugins
+	[ ! -x "$(command -v ghq)" ] && return
+	update-plugins
 }
 
 cdup() {
-    cd ..
+	cd ..
 }
 
 ## plugins
 #
 setup-plugins() {
-    if [ -z "${GIT_CMD}" ]; then
-        echo "Git was not found on your system."
-        return 1
-    fi
+	if [ -z "${GIT_CMD}" ]; then
+		echo "Git was not found on your system."
+		return 1
+	fi
 
-    if [ -z "${GIT_ROOT}" ]; then
-        echo "GIT_ROOT is not set."
-        return 1
-    fi
+	if [ -z "${GIT_ROOT}" ]; then
+		echo "GIT_ROOT is not set."
+		return 1
+	fi
 
-    if [ -f "$HOME/.bash/plugins.txt" ]; then
-        while read -r a; do
-            local _rn _init _repo
-            _rn=$(echo "${a}" | awk '{ print $1 }')
-            _init=$(echo "${a}" | awk '{ print $2 }')
-            _repo="${GIT_ROOT}/${_rn}"
+	if [ -f "$HOME/.bash/plugins.txt" ]; then
+		while read -r a; do
+			local _rn _init _repo
+			_rn=$(echo "${a}" | awk '{ print $1 }')
+			_init=$(echo "${a}" | awk '{ print $2 }')
+			_repo="${GIT_ROOT}/${_rn}"
 
-            if [ ! -d "$(readlink -f "${_repo}")" ]; then
-                git_clone "https://${_rn}" "${_repo}"
-            fi
+			if [ ! -d "$(readlink -f "${_repo}")" ]; then
+				git_clone "https://${_rn}" "${_repo}"
+			fi
 
-            PATH=$PATH:"${_repo}"
+			PATH=$PATH:"${_repo}"
 
-            [ -z "${_init}" ] && continue
-            _dot "${_repo}/${_init}"
-        done < "$HOME/.bash/plugins.txt"
-    fi
+			[ -z "${_init}" ] && continue
+			_dot "${_repo}/${_init}"
+		done <"$HOME/.bash/plugins.txt"
+	fi
 }
 
 setup-plugins
@@ -181,21 +202,21 @@ setup-plugins
 # Prompt
 #--------------------
 if [ -f "$HOME/.bash/prompt.sh" ]; then
-    git_status="${GIT_ROOT}/github.com/romkatv/gitstatus"
-    if [ -d "${git_status}" ]; then
-        # shellcheck source=/dev/null
-        . "${git_status}/gitstatus.prompt.sh"
-        extras='${GITSTATUS_PROMPT:+(${GITSTATUS_PROMPT})}'
-    fi
+	git_status="${GIT_ROOT}/github.com/romkatv/gitstatus"
+	if [ -d "${git_status}" ]; then
+		# shellcheck source=/dev/null
+		. "${git_status}/gitstatus.prompt.sh"
+		extras='${GITSTATUS_PROMPT:+(${GITSTATUS_PROMPT})}'
+	fi
 
-    # shellcheck source=~/.bash/prompt.sh
-    . "$HOME/.bash/prompt.sh"
-    set_prompt "${BRIGHT_RED}" "${GREEN}" "${BLUE}" "${extras:-}"
+	# shellcheck source=~/.bash/prompt.sh
+	. "$HOME/.bash/prompt.sh"
+	set_prompt "${BRIGHT_RED}" "${GREEN}" "${BLUE}" "${extras:-}"
 fi
 
 unset MAILCHECK
 
-FIGNORE="${FIGNORE}:@tmp:retry:tfstate:backup"
+FIGNORE="${FIGNORE}:@tmp:retry:tfstate"
 
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
@@ -219,44 +240,44 @@ HISTFILESIZE=${HISTSIZE}
 shopt -s checkwinsize
 
 case "${PLATFORM}" in
-    macos)
-        ;;
-    *)
-        # If set, the pattern "**" used in a pathname expansion context will
-        # match all files and zero or more directories and subdirectories.
-        shopt -s globstar
-        ;;
+macos)
+	;;
+*)
+	# If set, the pattern "**" used in a pathname expansion context will
+	# match all files and zero or more directories and subdirectories.
+	shopt -s globstar
+	;;
 esac
 
 if [ -f "$HOME/.bashrc.local" ]; then
-    # shellcheck source=~/.bashrc.local
-    . "$HOME/.bashrc.local"
+	# shellcheck source=~/.bashrc.local
+	. "$HOME/.bashrc.local"
 fi
 
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
 ..() {
-    if [ $# -eq 0 ]; then
-        cd ..
-    else
-        eval "cd $(printf \"%"$1"s\" | sed 's/ /..\//g')"
-    fi
+	if [ $# -eq 0 ]; then
+		cd ..
+	else
+		eval "cd $(printf \"%"$1"s\" | sed 's/ /..\//g')"
+	fi
 }
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
 if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    # shellcheck source=/dev/null
-    . /usr/share/bash-completion/bash_completion
-  fi
+	if [ -f /usr/share/bash-completion/bash_completion ]; then
+		# shellcheck source=/dev/null
+		. /usr/share/bash-completion/bash_completion
+	fi
 
-  if [ -f /etc/bash_completion ]; then
-    # shellcheck source=/dev/null
-    . /etc/bash_completion
-  fi
+	if [ -f /etc/bash_completion ]; then
+		# shellcheck source=/dev/null
+		. /etc/bash_completion
+	fi
 fi
 
 #--------------------
@@ -268,53 +289,39 @@ bind '"\C-y"':"\"cdup\r\""
 # bind -x '"\C- ":alias-expand-line'
 
 case "${PLATFORM}" in
-    # NOTE: the version of ssh is too new on Void Linux, which is 9.0p1, and it fails
-    # to retrieve an identity from older versions of ssh-agent.
-    wsl)
-        # https://github.com/rupor-github/wsl-ssh-agent/tree/5fe57762c#wsl-2-compatibility
-        export SSH_AUTH_SOCK=$HOME/.ssh/agent.sock
-        if ! ss -a | grep -q "${SSH_AUTH_SOCK}"; then
-            rm -f "${SSH_AUTH_SOCK}"
-            ( setsid socat UNIX-LISTEN:"${SSH_AUTH_SOCK}",fork,umask=007 EXEC:"$HOME/winhome/.wsl/npiperelay.exe -ei -s //./pipe/openssh-ssh-agent,nofork" & ) >/dev/null 2>&1
-        fi
-        ;;
+# NOTE: the version of ssh is too new on Void Linux, which is 9.0p1, and it fails
+# to retrieve an identity from older versions of ssh-agent.
+wsl)
+	# https://github.com/rupor-github/wsl-ssh-agent/tree/5fe57762c#wsl-2-compatibility
+	export SSH_AUTH_SOCK=$HOME/.ssh/agent.sock
+	if ! ss -a | grep -q "${SSH_AUTH_SOCK}"; then
+		rm -f "${SSH_AUTH_SOCK}"
+		(setsid socat UNIX-LISTEN:"${SSH_AUTH_SOCK}",fork,umask=007 EXEC:"$HOME/winhome/.wsl/npiperelay.exe -ei -s //./pipe/openssh-ssh-agent,nofork" &) >/dev/null 2>&1
+	fi
+	;;
 
-    macos|linux)
-        if ! pgrep ssh-agent >/dev/null; then
-            eval "$(ssh-agent)"
-        fi
-        ;;
+macos | linux)
+	if ! pgrep ssh-agent >/dev/null; then
+		eval "$(ssh-agent)"
+	fi
+	;;
 
-    *)
-        ;;
+*)
+	;;
 esac
 
 if [ "${PLATFORM}" = wsl ] && [ -x "$HOME/bin/tmp-clean.sh" ]; then
-    bash "$HOME"/bin/tmp-clean.sh
+	bash "$HOME"/bin/tmp-clean.sh
 fi
 
 if [ -f "$HOME/.bashrc.local" ]; then
-    # shellcheck source=~/.bashrc.local
-    . "$HOME/.bashrc.local"
+	# shellcheck source=~/.bashrc.local
+	. "$HOME/.bashrc.local"
 fi
 
 if [ -n "${FILTER_CMD}" ]; then
-    # shellcheck source=/dev/null
-    [ -f "$HOME/.bash/selectors.sh" ] && . "$HOME/.bash/selectors.sh"
-fi
-
-# if [ -x "$(command -v starship)" ]; then
-#     export STARSHIP_CONFIG=$HOME/.config/starship/starship.toml
-#     eval "$(starship init bash)"
-# fi
-
-# Adding wsl-open as a browser for Bash for Windows
-if [[ $(uname -r) =~ (m|M)icrosoft ]]; then
-    if [[ -z $BROWSER ]]; then
-        export BROWSER=wsl-open
-    else
-        export BROWSER=$BROWSER:wsl-open
-    fi
+	# shellcheck source=/dev/null
+	[ -f "$HOME/.bash/selectors.sh" ] && . "$HOME/.bash/selectors.sh"
 fi
 
 # shellcheck source=~/.cargo/env
