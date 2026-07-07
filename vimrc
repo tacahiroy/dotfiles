@@ -1039,13 +1039,11 @@ augroup Tacahiroy
   autocmd BufRead,BufNewfile *.conf setfiletype conf
 
   " ShellScript
-  autocmd FileType sh,zsh setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab
-
+  autocmd FileType sh,zsh setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab iskeyword+=-
 
   autocmd FileType php setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab
 
-  autocmd FileType make setlocal list
-  autocmd FileType make setlocal iskeyword+=-
+  autocmd FileType make setlocal list iskeyword+=-
   autocmd BufRead,BufNewFile Jenkinsfile,*.jenkins,*.jenkinsfile setfiletype groovy
   autocmd FileType groovy,Jenkinsfile setlocal autoindent smartindent tabstop=4 shiftwidth=4 softtabstop=4 expandtab
 
