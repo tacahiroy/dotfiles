@@ -40,6 +40,7 @@
 	loga = log --pretty=format:'%Cred%h%Creset %C(yellow)%d%Creset %s %Cgreen(%cd)%Creset - %C(bold blue)%an%Creset' --abbrev-commit
 	logo = log --pretty=oneline --abbrev-commit
 	logs = log --stat
+	logss = log --show-signature
 	puta = push --tags
 	ra   = rebase --abort
 	rc   = rebase --continue
