@@ -3,11 +3,9 @@ extends: relaxed
 
 rules:
   truthy:
-    allowed-values: ['true', 'false', 'yes', 'no']
+    allowed-values: ['true', 'false', 'yes', 'no', 'True', 'False']
     check-keys: true
 
-  line-length:
-    max: 120
-    level: warning
+  line-length: disable
 
 # vim: filetype=yaml

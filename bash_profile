@@ -1,4 +1,5 @@
 #!/bin/bash
+# vim: filetype=bash noexpandtab tabstop=4 softtabstop=4 shiftwidth=4
 #
 # Tacahiroy's bash_profile
 #
@@ -11,30 +12,34 @@
 
 umask 0022
 
-set_path() {
-    local dir=$1
-    local priotiry=$2
+set-path() {
+	local dir="${1:-}"
+	local priotiry="${2:-}"
 
-    if [ ! -d "${dir}" ]; then
-        return
-    fi
+	if [ ! -d "${dir}" ]; then
+		return
+	fi
 
-    if echo "$PATH" | tr ':' '\n' | grep "${dir}" >/dev/null 2>&1; then
-        return
-    fi
+	if echo "$PATH" | tr ':' '\n' | grep "${dir}" >/dev/null 2>&1; then
+		return
+	fi
 
-    if [ -n "${priotiry}" ]; then
-        PATH=${dir}:$PATH
-    else
-        PATH=$PATH:${dir}
-    fi
+	if [ -n "${priotiry}" ]; then
+		PATH=${dir}:$PATH
+	else
+		PATH=$PATH:${dir}
+	fi
+}
+
+has-command() {
+	command -v "${1:-}" >/dev/null 2>&1
 }
 
 case "$(uname -r)" in
-    MSYS*) PLATFORM=msys;;
-    *microsoft*|*Microsoft*) PLATFORM=wsl;;
-    *Darwin*) PLATFORM=macos;;
-    *) PLATFORM=linux;;
+MSYS*) PLATFORM=msys ;;
+*microsoft* | *Microsoft*) PLATFORM=wsl ;;
+*Darwin*) PLATFORM=macos ;;
+*) PLATFORM=linux ;;
 esac
 export PLATFORM
 
@@ -49,111 +54,127 @@ export LESS='-R'
 # export BAT_THEME=OneHalfLight
 export BAT_THEME='Catppuccin Latte'
 
-set_path "$HOME/bin" 1
-set_path "$HOME/.local/bin" 1
-set_path "$HOME/.cargo/bin"
-set_path "$GOPATH/bin"
-set_path "/usr/local/bin"
-set_path "$HOME/.yarn/bin"
-set_path "$HOME/.npm-global/bin" 1
-set_path "$HOME/opt/vim/bin" 1
-set_path "$HOME/.krew/bin" 1
-set_path "$HOME/.local/share/npm/bin" 1
-
-[ -f "$HOME"/.cargo/env ] && . "$HOME/.cargo/env"
+set-path "$HOME/bin" 1
+set-path "$HOME/.local/bin" 1
+set-path "$HOME/.cargo/bin"
+set-path "$GOPATH/bin"
+set-path "/usr/local/bin"
+set-path "$HOME/.yarn/bin"
+set-path "$HOME/.npm-global/bin" 1
+set-path "$HOME/opt/vim/bin" 1
+set-path "$HOME/.krew/bin" 1
+set-path "$HOME/.local/share/npm/bin" 1
 
 export PATH
 
-r=$(command -v fzy)
-if [ -n "${r}" ]; then
-    FILTER_CMD="${r}"
-    # sk
-    # FILTER_OPTIONS='--height 50% --reverse'
-    # fzy
-    FILTER_OPTIONS='--lines 20'
-    export FILTER_CMD FILTER_OPTIONS
+if has-command mise; then
+	eval "$(mise activate bash)"
 fi
-
-fd=$(command -v fd 2>/dev/null)
-if [ -n "${fd}" ]; then
-    FIND="${fd}"
-    FINDO=
-    export FIND FINDO
-fi
-
-export SHELLCHECK_OPTS="-e SC2016 -e SC1090"
 
 if [ "${PLATFORM}" = wsl ] && [ ! -d /wslg ]; then
-    DISPLAY=:0
-    export DISPLAY
-    export BROWSER='/mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler'
+	DISPLAY=:0
+	export DISPLAY
+	export BROWSER='/mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler'
 fi
 
 # if running bash
 if [ -n "$BASH_VERSION" ]; then
-    # include .bashrc if it exists
-    if [ -f "$HOME/.bashrc" ]; then
-        # shellcheck source=~/.bashrc
-        . "$HOME/.bashrc"
-    fi
+	# include .bashrc if it exists
+	if [ -f "$HOME/.bashrc" ]; then
+		# shellcheck source=~/.bashrc
+		. "$HOME/.bashrc"
+	fi
 fi
 
 if [ -f "$HOME/.bash_aliases" ]; then
-    # shellcheck source=/dev/null
-    . "$HOME/.bash_aliases"
+	# shellcheck source=/dev/null
+	. "$HOME/.bash_aliases"
 fi
 
-if command -v aws >/dev/null 2>&1; then
-    complete -C aws_completer aws
+r=$(command -v fzy)
+if [ -n "${r}" ]; then
+	FILTER_CMD="${r}"
+	# sk
+	# FILTER_OPTIONS='--height 50% --reverse'
+	# fzy
+	FILTER_OPTIONS='--lines 20'
+	export FILTER_CMD FILTER_OPTIONS
 fi
 
-if command -v terraform >/dev/null 2>&1; then
-    complete -C "$(command -v terraform)" terraform
-    # Enable plugin cache dir for Terraform
-    export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
+fd=$(command -v fd 2>/dev/null)
+if [ -n "${fd}" ]; then
+	FIND="${fd}"
+	FINDO=
+	export FIND FINDO
 fi
 
-if command -v tofu >/dev/null 2>&1; then
-    complete -C "$(command -v tofu)" tofu
-    # Enable plugin cache dir for tofu
-    export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
+export SHELLCHECK_OPTS="-e SC2016 -e SC1090"
+
+if has-command aws; then
+	complete -C aws_completer aws
 fi
 
-if command -v kubectl >/dev/null; then
-    # shellcheck source=/dev/null
-    . <(kubectl completion bash)
-    alias k=kubectl
-    alias kk='kubectl krew'
-    complete -o default -F __start_kubectl k
+if has-command terraform; then
+	complete -C "$(command -v terraform)" terraform
+	# Enable plugin cache dir for Terraform
+	export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
 fi
 
-if command -v todo.sh>/dev/null; then
-    # shellcheck source=/dev/null
-    . ~/opt/todotxt/share/bash-completion/todo.sh
-    alias t=todo.sh
-    complete -o default -F _todo t
+if has-command tofu; then
+	complete -C "$(command -v tofu)" tofu
+	# Enable plugin cache dir for tofu
+	export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
 fi
 
-if command -v zoxide >/dev/null; then
-    # https://github.com/ajeetdsouza/zoxide
-    eval "$(zoxide init --cmd z bash)"
+if has-command kubectl; then
+	# shellcheck source=/dev/null
+	. <(kubectl completion bash)
+	alias k=kubectl
+	alias kk='kubectl krew'
+	complete -o default -F __start_kubectl k
 fi
 
-if command -v oh-my-posh >/dev/null; then
-    if [ -z "${HERDR_ENV:-}" ]; then
-        OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
-    else
-        OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
-    fi
+if has-command todo.sh; then
+	# shellcheck source=/dev/null
+	. ~/opt/todotxt/share/bash-completion/todo.sh
+	alias t=todo.sh
+	complete -o default -F _todo t
+fi
 
-    eval "$(oh-my-posh init bash -c "${OMP_CONFIG}")"
+if has-command zoxide; then
+	# https://github.com/ajeetdsouza/zoxide
+	eval "$(zoxide init --cmd z bash)"
+fi
+
+if has-command oh-my-posh; then
+	if [ -z "${HERDR_ENV:-}" ]; then
+		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
+	else
+		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
+	fi
+
+	eval "$(oh-my-posh init bash -c "${OMP_CONFIG}")"
 fi
 
 if [ -f "/usr/share/bash-completion/completions/git" ]; then
-    . "/usr/share/bash-completion/completions/git"
+	. "/usr/share/bash-completion/completions/git"
 fi
 
-if command -v entire >/dev/null; then
-    # Entire CLI shell completion
-    eval "$(entire completion bash)"
+if has-command entire; then
+	# Entire CLI shell completion
+	eval "$(entire completion bash)"
+fi
+
+if [ -n "${FILTER_CMD}" ]; then
+	# shellcheck source=/dev/null
+	[ -f "$HOME/.bash/selectors.sh" ] && . "$HOME/.bash/selectors.sh"
+fi
+
+# https://github.com/max-sixty/worktrunk
+if has-command wt; then
+	eval "$(command wt config shell init bash)"
+fi
+
+if has-command direnv; then
+	eval "$(direnv hook bash)"
 fi

@@ -25,7 +25,7 @@ local config = wezterm.config_builder()
   -- config.color_scheme = "rose-pine-dawn"
   config.color_scheme = "tinacious_design_light"
 
-  config.default_prog = {"bash"}
+  config.default_prog = {"bash", "--login"}
 
   config.use_fancy_tab_bar = true
 

@@ -8,9 +8,37 @@ local builtin = require('telescope.builtin')
 vim.keymap.set('n', '<Leader>ff', builtin.find_files, { desc = 'Telescope find files' })
 vim.keymap.set('n', '<Leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
 vim.keymap.set('n', '<Leader>fb', builtin.buffers, { desc = 'Telescope buffers' })
-vim.keymap.set('n', '<Space>w', ':update<Cr>', { desc = 'Save buffer' })
-vim.keymap.set('n', '<Space>W', ':update!<Cr>', { desc = 'Save buffer (force)' })
-vim.keymap.set('n', '<Space>q', ':quit<Cr>', { desc = 'Quit Vim' })
-vim.keymap.set('n', '<Space>Q', ':quit!<Cr>', { desc = 'Quit Vim (force)' })
-vim.keymap.set('n', ':', ';', { desc = 'Swap : <-> ;' })
-vim.keymap.set('n', ';', ':', { desc = 'Swap : <-> ;' })
+
+vim.keymap.set('n', '<Leader>w', ':update<Cr>', { desc = 'Save buffer' })
+vim.keymap.set('n', '<Leader>W', ':update!<Cr>', { desc = 'Save buffer (force)' })
+vim.keymap.set('n', '<Leader>q', ':quit<Cr>', { desc = 'Quit Vim' })
+vim.keymap.set('n', '<Leader>Q', ':quit!<Cr>', { desc = 'Quit Vim (force)' })
+vim.keymap.set('n', '<Space>', ':', { desc = 'Swap : <-> ;' })
+
+vim.keymap.set('n', 'q', '<Nop>', { desc = 'Disable' })
+vim.keymap.set('n', 'Q', 'q', { desc = 'Record macro' })
+vim.keymap.set('n', 'Y', 'y$', { desc = 'Yank to the end of line' })
+vim.keymap.set('n', '<C-l>', ':nohlsearch<Cr>', { desc = 'Clear highlight' })
+
+vim.keymap.set('n', '<Leader>c', 'gcc', { desc = 'Toggle comment lines' })
+
+vim.keymap.set("n", "<Leader>fm", function()
+  require("telescope").extensions.frecency.frecency {}
+end)
+
+-- You can use with telescope's options
+vim.keymap.set("n", "<Leader>fs", function()
+  require("telescope").extensions.frecency.frecency {
+    workspace = "CWD",
+    path_display = { "shorten" },
+    theme = "ivy",
+  }
+end)
+
+vim.o.background = 'dark'
+vim.cmd[[colorscheme tokyonight-moon]]
+
+vim.o.tabstop = 2
+vim.o.softtabstop = 2
+vim.o.shiftwidth = 2
+vim.o.expandtab = true

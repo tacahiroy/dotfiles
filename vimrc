@@ -724,6 +724,7 @@ set title
 set titlestring=Vim:\ %F\ %h%r%m
 set titlelen=255
 set tabstop=2 shiftwidth=2 softtabstop=2
+set notermguicolors
 set updatetime=500
 set viminfo='64,<100,s10,n~/.viminfo
 set virtualedit=block,onemore

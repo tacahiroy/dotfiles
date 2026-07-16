@@ -1,4 +1,5 @@
 #!/bin/bash
+# vim: noexpandtab tabstop=4 shiftwidth=4 softtabstop=4
 
 #
 # Tacahiroy's bashrc
@@ -286,7 +287,6 @@ fi
 bind '"\C-p":history-search-backward'
 bind '"\C-n":history-search-forward'
 bind '"\C-y"':"\"cdup\r\""
-# bind -x '"\C- ":alias-expand-line'
 
 case "${PLATFORM}" in
 # NOTE: the version of ssh is too new on Void Linux, which is 9.0p1, and it fails
@@ -310,18 +310,9 @@ macos | linux)
 	;;
 esac
 
-if [ "${PLATFORM}" = wsl ] && [ -x "$HOME/bin/tmp-clean.sh" ]; then
-	bash "$HOME"/bin/tmp-clean.sh
-fi
-
 if [ -f "$HOME/.bashrc.local" ]; then
 	# shellcheck source=~/.bashrc.local
 	. "$HOME/.bashrc.local"
-fi
-
-if [ -n "${FILTER_CMD}" ]; then
-	# shellcheck source=/dev/null
-	[ -f "$HOME/.bash/selectors.sh" ] && . "$HOME/.bash/selectors.sh"
 fi
 
 # shellcheck source=~/.cargo/env
@@ -334,6 +325,3 @@ gpgconf --launch gpg-agent
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-
-eval "$(mise activate bash)"
-eval "$(direnv hook bash)"

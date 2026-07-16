@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/bash
+
+set -Cuo pipefail
 
 F=${FILTER_CMD:-fzy}
 FO=${FILTER_OPTIONS:-'--height 50%'}
@@ -10,7 +12,6 @@ SELECTOR_DIR_PROMPT_OPT="--prompt=CD> "
 SELECTOR_FILE_PROMPT_OPT="--prompt=FILE> "
 SELECTOR_MRU_PROMPT_OPT="--prompt=MRU> "
 SELECTOR_GIT_REPO_PROMPT_OPT="--prompt=REPO> "
-SELECTOR_VIRTUALENV_PROMPT_OPT="--prompt=VIRTUALENV> "
 
 ghq_root() {
     git config ghq.root | head -1
@@ -32,8 +33,12 @@ select_dir() {
 }
 
 select_dir_hist() {
+    if ! command -v zoxide >/dev/null; then
+        return
+    fi
+
     # shellcheck disable=SC2086
-    READLINE_LINE="cd $(_z -s 2>&1 | awk '{ print $2 }' | \
+    READLINE_LINE="cd $(zoxide query --list 2>&1 | \
         ${F} ${FO} "${SELECTOR_DIR_PROMPT_OPT}")"
     READLINE_POINT=${#READLINE_LINE}
 }
@@ -124,9 +129,9 @@ select_git_branch() {
     fi
 
     local _is_all
-    local _git_branch_opts
+    local _git_branch_opts=''
 
-    _is_all="$1"
+    _is_all="${1:-}"
     if [ "${_is_all}" = yes ]; then
         _git_branch_opts="--all"
     fi
@@ -215,7 +220,7 @@ select_tmux_buffer() {
     local tmpfile
     if [ -n "${buf}" ]; then
         tmpfile=$(mktemp)
-        echo "${buf}" | cut -d: -f1 | xaro aaa | tmux set-buffer -ws -I@ tmux save-buffer -b @ "${tmpfile}"
+        echo "${buf}" | cut -d: -f1 | xargs -I@ tmux save-buffer -b @ "${tmpfile}"
         tmux load-buffer -w "${tmpfile}"
         rm -f "${tmpfile}"
     fi
@@ -228,7 +233,6 @@ elif command -v ghq >/dev/null 2>&1; then
 else
     GHQ=
 fi
-
 
 if command -v pet >/dev/null; then
     pet-select() {
