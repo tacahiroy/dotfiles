@@ -115,11 +115,21 @@ blocks:
           options:
             time_format: "15:04"
           leading_diamond: 
-          trailing_diamond: "\n$"
+          trailing_diamond: ""
           template: ' {{ .CurrentDate | date .Format }} '
           foreground: '#fff'
           background: lightMagenta
           style: diamond
       newline: true
+
+    - type: prompt
+      alignment: left
+      newline: true
+      segments:
+        - style: plain
+          type: text
+          foreground: lightMagenta
+          template: "$"
+
 version: 3
 final_space: true

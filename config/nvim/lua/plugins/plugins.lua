@@ -1,10 +1,5 @@
 return {
-  {
-    "folke/tokyonight.nvim",
-    lazy = false,
-    priority = 1000,
-    opts = {},
-  },
+  { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
 
   {
       "mason-org/mason-lspconfig.nvim",
@@ -37,6 +32,15 @@ return {
       },
   },
 
-  { "tpope/vim-commentary" },
+  {
+    'tpope/vim-commentary',
+  },
+
+  {
+    'tpope/vim-surround',
+  },
+
   { 'godlygeek/tabular',  cmd = { 'Tabularize' } },
+
+	{ 'martinda/Jenkinsfile-vim-syntax' },
 }

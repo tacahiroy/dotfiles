@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
 blocks:
-  - alignment: left
+  - type: prompt
+    alignment: left
+    newline: true
     segments:
       - background: '#07585c'
         foreground: '#ffffff'
@@ -24,7 +26,8 @@ blocks:
         template: ' {{ .UpstreamIcon }}{{ .HEAD }} '
         type: git
 
-      - background: '#491515'
+      - type: status
+        background: '#491515'
         background_templates:
           - '{{ if gt .Code 0 }}#f1184c{{ end }}'
         foreground: '#ffffff'
@@ -33,7 +36,16 @@ blocks:
         style: diamond
         template: '  '
         trailing_diamond: 
-        type: status
-    type: prompt
+
+  - type: prompt
+    alignment: left
+    newline: true
+    segments:
+    - style: plain
+      type: text
+      template: $
+    options:
+      always_enabled: true
+
 final_space: true
 version: 4

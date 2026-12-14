@@ -51,3 +51,12 @@ checkout scm: [$class: 'GitSCM',
                             [$class: 'CheckoutOption']]
               ], poll: false
 endsnippet
+
+snippet useful-options "options often used"
+options {
+    timeout(time: 30, unit: 'MINUTES')
+    timestamps()
+    buildDiscarder logRotator(daysToKeepStr: '30', numToKeepStr: '60')
+    skipDefaultCheckout()
+}
+endsnippet

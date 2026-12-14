@@ -6,13 +6,19 @@ endsnippet
 
 snippet dnf-install "dnf install"
 RUN --mount=type=cache,target=/var/cache/dnf \
-    dnf update -y && dnf install -y ${1}
+    dnf update -y --security && dnf install -y ${1}
     $0
 endsnippet
 
 snippet yum-install "yum install"
 RUN --mount=type=cache,target=/var/cache/yum \
-    yum update -y && yum install -y ${1}
+    yum update -y --security && yum install -y ${1}
+    $0
+endsnippet
+
+snippet microdnf-install "microdnf install"
+RUN --mount=type=cache,target=/var/cache/yum \
+    microdnf update -y && microdnf install -y ${1}
     $0
 endsnippet
 
@@ -35,4 +41,23 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=bind,target=. \
     go build -o ${1} .
     $0
+endsnippet
+
+# UV_SYSTEM_CERTS is added uv 0.11.0 in favour of UV_NATIVE_TLS
+snippet uv-env "ENV for uv"
+ENV UV_LOCKED=1 \
+    UV_NO_DEV=1 \
+    UV_SYSTEM_CERTS=true
+endsnippet
+
+snippet uv-sync "uv sync"
+RUN --mount=type=cache,target=/uv/.cache/uv,sharing=locked,uid=1001,gid=1001 \
+	  && uv sync --no-install-project
+endsnippet
+
+snippet label-author "LABEL for image metadata"
+LABEL org.opencontainers.image.revision="${GIT_COMMIT}" \
+      org.opencontainers.image.source="${GIT_URL}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.authors="${MAINTAINER}"
 endsnippet

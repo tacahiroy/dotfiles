@@ -1,4 +1,4 @@
-; vim: ts=4 sw=4 sts=4 noexpandtab
+; vim: filetype=gitconfig tabstop=4 shiftwidth=4 softtabstop=4 noexpandtab
 [color]
 	diff = auto
 	branch = auto
@@ -68,6 +68,9 @@
 
 [delta]
 	features = hoopoe
+	; dark = false
+	hyperlinks = false
+	line-numbers = false
 	; features = tangara-chilensis
 	; features = calochortus-lyallii
 
@@ -76,7 +79,6 @@
 	file-style = bold blue ul
 	file-decoration-style = none
 	commit-style = magenta
-	; commit-decoration-style = magenta box ul
 
 [diff]
 	compactionHeuristic = true
@@ -88,7 +90,7 @@
 
 [merge]
 	tool = vimdiff
-	conflictstyle = diff3
+	conflictstyle = zdiff3
 
 [push]
 	default = simple
@@ -112,7 +114,7 @@
 
 [include]
 	path = ~/.gitconfig.local
-	path = ~/.config/delta/themes.gitconfig
+	; path = ~/.config/delta/themes.gitconfig
 
 [init]
 	defaultBranch = main

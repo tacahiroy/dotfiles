@@ -1,4 +1,3 @@
-#!/bin/bash
 # vim: filetype=bash noexpandtab tabstop=4 softtabstop=4 shiftwidth=4
 #
 # Tacahiroy's bash_profile
@@ -51,8 +50,8 @@ export GOPATH
 export EDITOR=vim
 export PAGER=less
 export LESS='-R'
-# export BAT_THEME=OneHalfLight
-export BAT_THEME='Catppuccin Latte'
+export BAT_THEME_DARK='Catppuccin Frappe'
+export BAT_THEME_LIGHT='Catppuccin Latte'
 
 set-path "$HOME/bin" 1
 set-path "$HOME/.local/bin" 1
@@ -66,10 +65,6 @@ set-path "$HOME/.krew/bin" 1
 set-path "$HOME/.local/share/npm/bin" 1
 
 export PATH
-
-if has-command mise; then
-	eval "$(mise activate bash)"
-fi
 
 if [ "${PLATFORM}" = wsl ] && [ ! -d /wslg ]; then
 	DISPLAY=:0
@@ -147,10 +142,10 @@ if has-command zoxide; then
 fi
 
 if has-command oh-my-posh; then
-	if [ -z "${HERDR_ENV:-}" ]; then
-		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
-	else
+	if [ -n "${HERDR_ENV:-}" ]; then
 		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
+	else
+		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
 	fi
 
 	eval "$(oh-my-posh init bash -c "${OMP_CONFIG}")"

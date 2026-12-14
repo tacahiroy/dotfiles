@@ -30,8 +30,14 @@ Gemfile.lock
 COMMIT_EDITMSG
 aaa
 
-.entire/
+mise.local.toml
+
+.git/
 .worktree/
 .wt/
 
 .claude/settings.local.json
+
+**/.claude/.cc-writes/
+
+**/.claude/settings.local.json

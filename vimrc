@@ -53,7 +53,7 @@ let g:show_cwd = 1
 " * global
 " To realise where I am
 function! Cwd()
-  return '(' . s:shorten_path(getcwd(), 25) . ')'
+  return s:shorten_path(getcwd(), 25)
 endfunction
 
 function! s:has_plugin(plugin)
@@ -162,9 +162,9 @@ function! s:fzy(choice_command, vim_command) abort
   endif
 endfunction
 
-nnoremap <leader>e :call <SID>fzy("fd --type file", ":e")<cr>
-nnoremap <leader>v :call <SID>fzy("fd --type file", ":vs")<cr>
-nnoremap <leader>s :call <SID>fzy("fd --type file", ":sp")<cr>
+nnoremap <Leader>e :call <SID>fzy("fd --type file", ":e")<Cr>
+nnoremap <Leader>v :call <SID>fzy("fd --type file", ":vs")<Cr>
+nnoremap <Leader>s :call <SID>fzy("fd --type file", ":sp")<Cr>
 "}}}
 
 if isdirectory($HOME . '/.vim')
@@ -214,14 +214,14 @@ call minpac#add('prabirshrestha/vim-lsp')
   let g:lsp_document_code_action_signs_enabled = 0
   let g:lsp_document_code_action_signs_hint = {'text': '👓'}
   let g:lsp_preview_float = 1
-  let g:lsp_preview_autoclose = 0
+  let g:lsp_preview_autoclose = 1
   let g:lsp_log_verbose = v:false
-  let g:lsp_log_file = expand('~/vim-lsp.log')
+  let g:lsp_log_file = ''
   let g:lsp_semantic_enabled = 1
 
   let g:lsp_insert_text_enabled = 1
-	let g:lsp_text_edit_enabled = 1
-	let g:lsp_tree_incoming_prefix = "⬅️  "
+  let g:lsp_text_edit_enabled = 1
+  let g:lsp_tree_incoming_prefix = "⬅️  "
 
   highlight lspInlayHintsType ctermfg=red guifg=red
   \ ctermbg=green guibg=green
@@ -233,22 +233,23 @@ call minpac#add('prabirshrestha/vim-lsp')
   \   disabled: v:false
   \ }
 
-	" Close preview window with <C-c>
-	autocmd User lsp_float_opened nmap <buffer> <silent> <C-c>
-		      \ <Plug>(lsp-preview-close)
-	autocmd User lsp_float_closed nunmap <buffer> <C-c>
+  " Close preview window with <C-c>
+  autocmd User lsp_float_opened nmap <buffer> <silent> <C-c>
+        \ <Plug>(lsp-preview-close)
+  autocmd User lsp_float_closed nunmap <buffer> <C-c>
 
   if executable('ansible-language-server')
-    autocmd User lsp_setup call lsp#register_server(#{
-          \ name: 'ansible-language-server',
-          \ cmd: { server_info -> ['ansible-language-server', '--stdio'] },
-          \ allowlist: ['yaml.ansible'],
-          \ config: #{
-          \   ansible: #{
-          \     useFullyQualifiedCollectionNames: v:true
-          \   }
-          \ }
-        \ })
+    autocmd FileType yaml,ansible,yaml.ansible
+          \ autocmd User lsp_setup call lsp#register_server(#{
+            \ name: 'ansible-language-server',
+            \ cmd: { server_info -> ['ansible-language-server', '--stdio'] },
+            \ allowlist: ['yaml.ansible'],
+            \ config: #{
+            \   ansible: #{
+            \     useFullyQualifiedCollectionNames: v:true
+            \   }
+            \ }
+          \ })
   endif
 
   if executable('harper-ls')
@@ -321,7 +322,7 @@ call minpac#add('prabirshrestha/vim-lsp')
 
   " {{{ yaml-language-server
   let g:lsp_settings['yaml-language-server'] = #{
-  \   allowlist: ['yaml', 'yaml.gitlab', 'yaml.ansible', 'yaml.compose'],
+  \   allowlist: ['yaml', 'yaml.gitlab', 'yaml.compose'],
   \   workspace_config: #{
   \     redhat: #{
   \       telemetry: #{ enabled: v:false },
@@ -637,9 +638,9 @@ command! -nargs=0 CurrentSyntaxName call <SID>current_syntax_name()
 
 " * options {{{
 set ambiwidth=double
-set noautoindent
+set autoindent
 set nocindent
-set nosmartindent
+set smartindent
 set autoread
 set backspace=indent,eol,start
 set backup
@@ -737,7 +738,9 @@ if exists('+wildignorecase')
 endif
 set wildmenu
 set wildmode=longest:list,full
-set wildoptions=pum
+if v:version >= 900
+  set wildoptions=pum
+endif
 set nowrapscan
 
 set matchpairs& matchpairs+=<:>
@@ -765,11 +768,11 @@ function! SetStatusline()
   " statusline config
   let stl = '#%n|'
   let stl .= '%<%f%*|%m%r%h%w'
-  let stl .= '%{&expandtab ? "" : ">"}%{&l:tabstop}'
+  let stl .= '%{&expandtab ? "" : "→"}🔖%{&l:tabstop}'
   let stl .= '%{search("\\t", "cnw") ? "!" : ""}'
-  let stl .= '%{(empty(&mouse) ? "" : "m")}'
+  let stl .= '%{(empty(&mouse) ? "" : "🐁")}'
   let stl .= '%{(&list ? "L" : "")}'
-  let stl .= '%{(empty(&clipboard) ? "" : "c")}'
+  let stl .= '%{(empty(&clipboard) ? "" : "📋")}'
   let stl .= '%{(&paste ? "p" : "")}'
   let stl .= '%{(&spell ? "s" : "")}'
   let stl .= '|%{&textwidth}'
@@ -783,13 +786,16 @@ function! SetStatusline()
   " right side from here
   let stl .= ' %='
   " Cwd
-  let stl .= '%#CursorLineNr#'
-  let stl .= '%{winwidth(0) > 100 ? (get(g:, "show_cwd", 0) ? Cwd() : "") : ""}'
-  " ft:fenc:ff
+  let stl .= '%#Search#'
+  let stl .= '%{winwidth(0) > 100 ? get(g:, "show_cwd", 0) ? Cwd() : "" : ""}'
   let stl .= '%*'
+  let stl .= '|'
+  " ft:fenc:ff
+  let stl .= '%#MatchParen#'
   let stl .= '%{&filetype}:'
   let stl .= '%{(&l:fileencoding != "" ? &l:fileencoding : &encoding) . ":" . &fileformat}'
-  let stl .= '%-10(%#MoreMsg#%l%#Title#/%L:%c %)%P%*'
+  let stl .= '%*'
+  let stl .= '%-10(%#CursorLineNr#%l%#Title#/%L:%c %)%P%*'
 
   return stl
 endfunction
@@ -1040,13 +1046,14 @@ augroup Tacahiroy
   autocmd BufRead,BufNewfile *.conf setfiletype conf
 
   " ShellScript
-  autocmd FileType sh,zsh setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab iskeyword+=-
+  autocmd FileType sh,bash,zsh setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab iskeyword+=-
 
   autocmd FileType php setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab
 
   autocmd FileType make setlocal list iskeyword+=-
-  autocmd BufRead,BufNewFile Jenkinsfile,*.jenkins,*.jenkinsfile setfiletype groovy
-  autocmd FileType groovy,Jenkinsfile setlocal autoindent smartindent tabstop=4 shiftwidth=4 softtabstop=4 expandtab
+  autocmd BufRead,BufNewFile Jenkinsfile,*.jenkins,*.jenkinsfile setfiletype Jenkinsfile.groovy
+  autocmd FileType groovy setlocal autoindent smartindent tabstop=2 shiftwidth=2 softtabstop=2 expandtab
+  autocmd FileType Jenkinsfile setlocal autoindent smartindent tabstop=2 shiftwidth=2 softtabstop=2 expandtab
 
   autocmd BufRead,BufNewFile */tasks/*.yml,*/vars/*.yml,*/defaults/*.yml,*/handlers/*.yml set filetype=yaml.ansible
   autocmd BufRead,BufNewFile .gitlab-ci.yml,*gitlab-ci.yml,*gitlab-ci.yaml set filetype=yaml.gitlab

@@ -1,4 +1,3 @@
-#!/bin/bash
 # vim: noexpandtab tabstop=4 shiftwidth=4 softtabstop=4
 
 #
@@ -199,22 +198,6 @@ setup-plugins() {
 
 setup-plugins
 
-#--------------------
-# Prompt
-#--------------------
-if [ -f "$HOME/.bash/prompt.sh" ]; then
-	git_status="${GIT_ROOT}/github.com/romkatv/gitstatus"
-	if [ -d "${git_status}" ]; then
-		# shellcheck source=/dev/null
-		. "${git_status}/gitstatus.prompt.sh"
-		extras='${GITSTATUS_PROMPT:+(${GITSTATUS_PROMPT})}'
-	fi
-
-	# shellcheck source=~/.bash/prompt.sh
-	. "$HOME/.bash/prompt.sh"
-	set_prompt "${BRIGHT_RED}" "${GREEN}" "${BLUE}" "${extras:-}"
-fi
-
 unset MAILCHECK
 
 FIGNORE="${FIGNORE}:@tmp:retry:tfstate"
@@ -281,13 +264,6 @@ if ! shopt -oq posix; then
 	fi
 fi
 
-#--------------------
-# Key bindings
-#--------------------
-bind '"\C-p":history-search-backward'
-bind '"\C-n":history-search-forward'
-bind '"\C-y"':"\"cdup\r\""
-
 case "${PLATFORM}" in
 # NOTE: the version of ssh is too new on Void Linux, which is 9.0p1, and it fails
 # to retrieve an identity from older versions of ssh-agent.
@@ -315,6 +291,10 @@ if [ -f "$HOME/.bashrc.local" ]; then
 	. "$HOME/.bashrc.local"
 fi
 
+if command -v mise >/dev/null 2>&1; then
+	eval "$(mise activate bash)"
+fi
+
 # shellcheck source=~/.cargo/env
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
@@ -325,3 +305,5 @@ gpgconf --launch gpg-agent
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi
