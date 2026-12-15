@@ -1,0 +1,117 @@
+$schema: https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+version: 4
+final_space: true
+blocks:
+  - type: prompt
+    alignment: left
+    segments:
+      - type: os
+        style: diamond
+        foreground: p:wight
+        background: p:blue
+        template: '{{.Icon}} '
+        powerline_symbol: 
+        leading_diamond: 
+      - type: session
+        style: diamond
+        foreground: p:text
+        background: p:blue
+        template: '{{ .UserName }}@{{ .HostName }}'
+        powerline_symbol: 
+      - type: path
+        style: powerline
+        foreground: p:text
+        background: p:pink
+        template: ' {{ .Path }}'
+        powerline_symbol: 
+        options:
+          folder_icon: ....
+          home_icon: '~'
+          style: agnoster_short
+      - type: git
+        style: powerline
+        foreground: p:text
+        background: p:lavender
+        template: ' {{ .HEAD }}'
+        powerline_symbol: 
+        options:
+          branch_icon: ' '
+          cherry_pick_icon: ' '
+          commit_icon: ' '
+          merge_icon: ' '
+          no_commits_icon: ' '
+          rebase_icon: ' '
+          revert_icon: ' '
+          tag_icon: ' '
+      - type: go
+        style: powerline
+        powerline_symbol: 
+        template:  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}
+        foreground: '#ffffff'
+        background: '#3783ff'
+      - type: java
+        style: powerline
+        powerline_symbol: 
+        template:  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}
+        cache:
+          duration: 168h
+          strategy: folder
+        foreground: '#ffffff'
+        background: '#ff6262'
+      - type: node
+        style: powerline
+        powerline_symbol: 
+        template: '  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} '
+        cache:
+          duration: 168h
+          strategy: folder
+        foreground: '#ffffff'
+        background: '#54a345'
+      - type: bun
+        style: powerline
+        powerline_symbol: 
+        foreground: "#ffffff"
+        background: "#ff1f8f"
+        template: "  {{ .Full }} "
+
+      - type: python
+        style: powerline
+        powerline_symbol: 
+        template: '  {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} '
+        cache:
+          duration: 168h
+          strategy: folder
+        foreground: '#ffffff'
+        background: '#3670a1'
+
+      - type: time
+        style: powerline
+        powerline_symbol: 
+        template: '  {{ .CurrentDate | date .Format }} '
+        foreground: '#ffffff'
+        background: '#2e9599'
+        options:
+          time_format: 15:04
+      - type: status
+        style: powerline
+        powerline_symbol: 
+        template: ' {{ if eq .Code 0 }}{{ else }} {{ .Code }}{{ end }} '
+        foreground: '#ffffff'
+        background: '#7f164a'
+
+  - type: prompt
+    alignment: left
+    newline: true
+    segments:
+      - type: text
+        style: plain
+        foreground: '#f1184c'
+        template: ' '
+
+palette:
+  os: '#ACB0BE'
+  pink: '#F5BDE6'
+  lavender: '#B7BDF8'
+  blue: '#8AADF4'
+  wight: '#FFFFFF'
+  text: '#494D64'

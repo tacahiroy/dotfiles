@@ -142,10 +142,12 @@ if has-command zoxide; then
 fi
 
 if has-command oh-my-posh; then
-	if [ -n "${HERDR_ENV:-}" ]; then
-		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
-	else
-		OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
+	if [ -z "${OMP_CONFIG}" ]; then
+		if [ -n "${HERDR_ENV:-}" ]; then
+			OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cinnamon.omp.yaml"
+		else
+			OMP_CONFIG="$HOME/.config/oh-my-posh/themes/cert-mod.omp.yaml"
+		fi
 	fi
 
 	eval "$(oh-my-posh init bash -c "${OMP_CONFIG}")"
