@@ -1,0 +1,58 @@
+##
+# tmux plugins
+
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'tmux-plugins/tmux-resurrect'
+  set -g @resurrect-capture-pane-contents 'on'
+  run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux
+
+set -g @plugin 'tmux-plugins/tmux-continuum'
+  set -g @continuum-restore 'on'
+  run-shell ~/.tmux/plugins/tmux-continuum/continuum.tmux
+
+set -g @plugin 'joshmedeski/tmux-nerd-font-window-name'
+
+set -g @plugin 'wfxr/tmux-fzf-url'
+  set -g @fzf-url-bind 'u'
+  if-shell 'uname -r | grep -qi microsoft' \
+    "set -g @fzf-url-open '/mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler'"
+  run-shell ~/.tmux/plugins/tmux-fzf-url/fzf-url.tmux
+
+set -g @plugin 'tmux-plugins/tmux-logging'
+  run-shell ~/.tmux/plugins/tmux-logging/logging.tmux
+
+set -g @plugin 'laktak/extrakto'
+  set -g @extrakto_key 'tab'
+  run-shell ~/.tmux/plugins/extrakto/extrakto.tmux
+
+set -g @plugin 'tmux-plugins/tmux-prefix-highlight'
+  set -g status-left '#{prefix_highlight}'
+
+  set -g @prefix_highlight_fg 'colour17' # default is 'colour231'
+  set -g @prefix_highlight_bg 'colour83'  # default is 'colour04'
+
+  set -g @prefix_highlight_empty_has_affixes 'on' # default is 'off'
+  set -g @prefix_highlight_empty_prompt '#S'
+  set -g @prefix_highlight_prefix_prompt '⌛WAIT'
+
+  set -g @prefix_highlight_show_copy_mode 'on'
+  set -g @prefix_highlight_copy_prompt '📃COPY'
+  set -g @prefix_highlight_copy_mode_attr 'fg=black,bg=lightyellow,bold' # default is 'fg=default,bg=yellow'
+
+  set -g @prefix_highlight_show_sync_mode 'on'
+  set -g @prefix_highlight_sync_prompt '🔄SYNC'
+  set -g @prefix_highlight_sync_mode_attr 'fg=black,bg=lightgreen,bold' # default is 'fg=default,bg=yellow'
+  set -g @prefix_highlight_output_prefix ''
+  set -g @prefix_highlight_output_suffix ''
+
+  run-shell ~/.tmux/plugins/tmux-prefix-highlight/prefix_highlight.tmux
+
+set -g @plugin 'hiroppy/tmux-agent-sidebar'
+
+## Settings for https://github.com/raine/workmux
+# Prefix + C-p: open ccmux in a centered popup
+bind C-p display-popup -E -w 80% -h 75% "workmux dashboard"
+# bind e run-shell "workmux sidebar"
+bind -n M-s display-popup -E -w 80% -h 75% "pet-input.sh"
+
+run-shell ~/.tmux/plugins/tpm/tpm
