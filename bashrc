@@ -233,10 +233,8 @@ macos)
 	;;
 esac
 
-if [ -f "$HOME/.bashrc.local" ]; then
-	# shellcheck source=~/.bashrc.local
-	. "$HOME/.bashrc.local"
-fi
+[ -f "$HOME/.bashrc.local" ] && . "$HOME/.bashrc.local"
+[ -f "$HOME/.bashrc.keys" ] && . "$HOME/.bashrc.keys"
 
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
